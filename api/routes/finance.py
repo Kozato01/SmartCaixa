@@ -44,7 +44,7 @@ def cash_balance(db: Session = Depends(get_db)):
 
 @router.post("/finance/cash/initial", response_model=CashBalanceOut, status_code=201)
 def set_initial_balance(payload: InitialBalanceIn, db: Session = Depends(get_db)):
-    finance_service.set_initial_balance(db, payload.amount)
+    finance_service.set_initial_balance(db, payload.amount, replace=payload.replace)
     return finance_service.cash_balance(db)
 
 

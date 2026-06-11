@@ -117,6 +117,7 @@ class ExpenseOut(BaseModel):
 
 class InitialBalanceIn(BaseModel):
     amount: float = Field(ge=0)
+    replace: bool = False
 
 
 class CashBalanceOut(BaseModel):
@@ -133,6 +134,19 @@ class FinanceSummaryOut(BaseModel):
     expenses: float
     net_profit: float
     margin_percent: float
+
+
+# ---------- Administração ----------
+
+
+class ResetDataIn(BaseModel):
+    confirm: bool = False
+    initial_balance: float | None = Field(default=None, ge=0)
+
+
+class ResetDataOut(BaseModel):
+    deleted: dict[str, int]
+    cash: CashBalanceOut
 
 
 # ---------- Chat ----------

@@ -17,6 +17,7 @@ import {
   useIonViewWillEnter,
 } from '@ionic/react';
 import { chatbubbleEllipsesOutline, chevronForwardOutline } from 'ionicons/icons';
+import SettingsButton from '../components/SettingsButton';
 import { useCallback, useState } from 'react';
 import {
   api,
@@ -65,7 +66,13 @@ const Dashboard: React.FC = () => {
     <IonPage>
       <IonHeader>
         <IonToolbar>
-          <IonTitle>SmartCaixa</IonTitle>
+          <IonTitle>
+            <div className="brand-title">
+              <img src="/logo.svg" alt="" className="brand-logo" />
+              <span>SmartCaixa</span>
+            </div>
+          </IonTitle>
+          <SettingsButton />
         </IonToolbar>
       </IonHeader>
       <IonContent>

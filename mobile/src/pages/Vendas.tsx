@@ -28,6 +28,7 @@ import {
 } from '@ionic/react';
 import { add, trashOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
+import SettingsButton from '../components/SettingsButton';
 import { api, brl, Product, Sale, todayISO } from '../services/api';
 
 interface CartItem {
@@ -133,6 +134,7 @@ const Vendas: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Vendas</IonTitle>
+          <SettingsButton />
         </IonToolbar>
       </IonHeader>
       <IonContent>

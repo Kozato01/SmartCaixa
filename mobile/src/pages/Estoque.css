@@ -105,6 +105,91 @@
   flex: 0 0 auto;
 }
 
+/* Visual compacto (alternado pelo botão de lista no header) */
+.compact-list {
+  margin: 10px 12px;
+  border-radius: 16px;
+  background: var(--ion-card-background, #fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.compact-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(17, 24, 39, 0.06);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+.compact-row:active {
+  background: rgba(5, 150, 105, 0.06);
+}
+
+.compact-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.compact-dot.ok {
+  background: var(--ion-color-success);
+}
+
+.compact-dot.low {
+  background: var(--ion-color-danger);
+}
+
+.compact-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.compact-info strong {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compact-info small {
+  font-size: 0.76rem;
+  color: var(--ion-color-medium);
+}
+
+.compact-qty {
+  margin-left: auto;
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.compact-qty.ok {
+  color: var(--ion-color-success-shade);
+}
+
+.compact-qty.low {
+  color: var(--ion-color-danger);
+}
+
+.compact-hint {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+  text-align: center;
+}
+
 .empty-state {
   text-align: center;
   padding: 48px 24px 24px;

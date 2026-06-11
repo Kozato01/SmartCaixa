@@ -1,4 +1,5 @@
 import {
+  IonActionSheet,
   IonButton,
   IonButtons,
   IonContent,
@@ -31,9 +32,12 @@ import {
   alertCircleOutline,
   createOutline,
   cubeOutline,
+  gridOutline,
+  listOutline,
   trashOutline,
 } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
+import SettingsButton from '../components/SettingsButton';
 import { api, brl, Product, ProductInput } from '../services/api';
 import './Estoque.css';
 
@@ -48,11 +52,16 @@ const emptyForm: ProductInput = {
 };
 
 type Filter = 'all' | 'low';
+type View = 'cards' | 'compact';
 
 const Estoque: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
+  const [view, setView] = useState<View>(
+    () => (localStorage.getItem('estoque-view') as View) ?? 'cards',
+  );
+  const [sheetProduct, setSheetProduct] = useState<Product | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [toast, setToast] = useState<{ message: string; color: string }>({
@@ -80,6 +89,12 @@ const Estoque: React.FC = () => {
 
   const isLow = (p: Product) => p.current_stock <= p.min_stock;
   const lowCount = products.filter(isLow).length;
+
+  const toggleView = () => {
+    const next: View = view === 'cards' ? 'compact' : 'cards';
+    setView(next);
+    localStorage.setItem('estoque-view', next);
+  };
 
   const filtered = products
     .filter(
@@ -199,6 +214,18 @@ const Estoque: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Estoque</IonTitle>
+          <IonButtons slot="end">
+            <IonButton
+              onClick={toggleView}
+              aria-label={view === 'cards' ? 'Ver lista compacta' : 'Ver cartões'}
+            >
+              <IonIcon
+                slot="icon-only"
+                icon={view === 'cards' ? listOutline : gridOutline}
+              />
+            </IonButton>
+          </IonButtons>
+          <SettingsButton />
         </IonToolbar>
         <IonToolbar>
           <IonSearchbar
@@ -255,7 +282,32 @@ const Estoque: React.FC = () => {
           </div>
         )}
 
-        {filtered.map((p) => (
+        {view === 'compact' && filtered.length > 0 && (
+          <div className="compact-list">
+            {filtered.map((p) => (
+              <button
+                type="button"
+                className="compact-row"
+                key={p.id}
+                onClick={() => setSheetProduct(p)}
+              >
+                <span className={`compact-dot ${isLow(p) ? 'low' : 'ok'}`} />
+                <span className="compact-info">
+                  <strong>{p.name}</strong>
+                  <small>
+                    {p.sku} · venda {brl(p.sale_price)}
+                  </small>
+                </span>
+                <span className={`compact-qty ${isLow(p) ? 'low' : 'ok'}`}>
+                  {p.current_stock} un.
+                </span>
+              </button>
+            ))}
+            <p className="compact-hint">Toque em um produto para ver as ações.</p>
+          </div>
+        )}
+
+        {view === 'cards' && filtered.map((p) => (
           <div className="product-card" key={p.id}>
             <div className="product-row">
               <div className={`product-avatar ${isLow(p) ? 'low' : 'ok'}`}>
@@ -317,6 +369,41 @@ const Estoque: React.FC = () => {
             <IonIcon icon={add} />
           </IonFabButton>
         </IonFab>
+
+        <IonActionSheet
+          isOpen={!!sheetProduct}
+          header={
+            sheetProduct
+              ? `${sheetProduct.name} — ${sheetProduct.current_stock} un. em estoque`
+              : undefined
+          }
+          onDidDismiss={() => setSheetProduct(null)}
+          buttons={[
+            {
+              text: 'Chegou mais (somar ao estoque)',
+              icon: addCircleOutline,
+              handler: () => {
+                if (sheetProduct) promptEntry(sheetProduct);
+              },
+            },
+            {
+              text: 'Corrigir quantidade',
+              icon: createOutline,
+              handler: () => {
+                if (sheetProduct) promptAdjust(sheetProduct);
+              },
+            },
+            {
+              text: 'Excluir produto',
+              role: 'destructive',
+              icon: trashOutline,
+              handler: () => {
+                if (sheetProduct) confirmDelete(sheetProduct);
+              },
+            },
+            { text: 'Voltar', role: 'cancel' },
+          ]}
+        />
 
         <IonModal isOpen={modalOpen} onDidDismiss={() => setModalOpen(false)}>
           <IonHeader>

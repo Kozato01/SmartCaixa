@@ -68,6 +68,11 @@ export interface ChatReply {
   session_id: string;
 }
 
+export interface ResetResult {
+  deleted: Record<string, number>;
+  cash: CashBalance;
+}
+
 async function handleResponse<T>(resp: Response): Promise<T> {
   if (!resp.ok) {
     let detail = `Erro ${resp.status}`;
@@ -160,8 +165,15 @@ export const api = {
     return request<FinanceSummary>(`/finance/summary${qs ? `?${qs}` : ''}`);
   },
   cashBalance: () => request<CashBalance>('/finance/cash'),
-  setInitialBalance: (amount: number) =>
-    request<CashBalance>('/finance/cash/initial', post({ amount })),
+  setInitialBalance: (amount: number, replace = false) =>
+    request<CashBalance>('/finance/cash/initial', post({ amount, replace })),
+
+  // Administração
+  resetAllData: (initial_balance?: number) =>
+    request<ResetResult>(
+      '/admin/reset',
+      post({ confirm: true, initial_balance: initial_balance ?? null }),
+    ),
 
   // Relatórios
   csvUrl: (kind: 'products' | 'sales' | 'expenses' | 'cash') =>

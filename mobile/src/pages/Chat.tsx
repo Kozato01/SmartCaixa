@@ -1,6 +1,5 @@
 import {
   IonButton,
-  IonButtons,
   IonChip,
   IonContent,
   IonFooter,
@@ -14,15 +13,9 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import {
-  cameraOutline,
-  closeCircle,
-  micOutline,
-  send,
-  volumeHighOutline,
-  volumeMuteOutline,
-} from 'ionicons/icons';
-import { useEffect, useRef, useState } from 'react';
+import { cameraOutline, closeCircle, micOutline, send } from 'ionicons/icons';
+import { useRef, useState } from 'react';
+import SettingsButton from '../components/SettingsButton';
 import { api } from '../services/api';
 import './Chat.css';
 
@@ -44,48 +37,16 @@ const SpeechRecognitionImpl =
   (window as unknown as Record<string, any>).SpeechRecognition ??
   (window as unknown as Record<string, any>).webkitSpeechRecognition;
 
-const ttsAvailable = 'speechSynthesis' in window;
-
-const stripMarkdown = (text: string): string =>
-  text
-    .replace(/[*_#`]/g, '')
-    .replace(/^\s*-\s+/gm, '')
-    .replace(/\s+/g, ' ')
-    .trim();
-
 const Chat: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [voiceOn, setVoiceOn] = useState(true);
   const [listening, setListening] = useState(false);
   const sessionId = useRef<string | undefined>(undefined);
   const contentRef = useRef<HTMLIonContentElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const voiceOnRef = useRef(voiceOn);
-  voiceOnRef.current = voiceOn;
-
-  useEffect(() => {
-    if (!voiceOn && ttsAvailable) window.speechSynthesis.cancel();
-  }, [voiceOn]);
-
-  useEffect(
-    () => () => {
-      if (ttsAvailable) window.speechSynthesis.cancel();
-    },
-    [],
-  );
-
-  const speak = (text: string) => {
-    if (!voiceOnRef.current || !ttsAvailable) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(stripMarkdown(text));
-    utterance.lang = 'pt-BR';
-    utterance.rate = 1.05;
-    window.speechSynthesis.speak(utterance);
-  };
 
   const attachPhoto = (file: File | null) => {
     if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -118,7 +79,6 @@ const Chat: React.FC = () => {
       sessionId.current = reply.session_id;
       const answer = reply.response || 'Não consegui responder agora.';
       setMessages((prev) => [...prev, { role: 'agent', text: answer }]);
-      speak(answer);
     } catch (e) {
       const errorText = `⚠️ ${(e as Error).message}`;
       setMessages((prev) => [...prev, { role: 'agent', text: errorText }]);
@@ -149,16 +109,7 @@ const Chat: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Assistente</IonTitle>
-          {ttsAvailable && (
-            <IonButtons slot="end">
-              <IonButton onClick={() => setVoiceOn((v) => !v)}>
-                <IonIcon
-                  slot="icon-only"
-                  icon={voiceOn ? volumeHighOutline : volumeMuteOutline}
-                />
-              </IonButton>
-            </IonButtons>
-          )}
+          <SettingsButton />
         </IonToolbar>
       </IonHeader>
       <IonContent ref={contentRef} className="ion-padding">
@@ -174,8 +125,8 @@ const Chat: React.FC = () => {
             </p>
             {SpeechRecognitionImpl && (
               <p>
-                🎤 Ou toque no microfone e <strong>fale</strong> — ele responde em
-                voz alta!
+                🎤 Ou toque no microfone e <strong>fale</strong> — sem precisar
+                digitar.
               </p>
             )}
             {SUGGESTIONS.map((s) => (

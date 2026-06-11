@@ -6,6 +6,9 @@ import { defineConfig } from 'vite'
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  // Lê o .env da raiz do projeto (único .env do SmartCaixa);
+  // só variáveis com prefixo VITE_ entram no bundle do app.
+  envDir: '../',
   plugins: [
     react(),
     legacy()

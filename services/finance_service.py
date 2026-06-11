@@ -57,7 +57,7 @@ def list_expenses(
     return list(db.scalars(query))
 
 
-def set_initial_balance(db: Session, amount) -> CashMovement:
+def set_initial_balance(db: Session, amount, replace: bool = False) -> CashMovement:
     amount = to_money(amount)
     if amount < 0:
         raise ValueError("Saldo inicial não pode ser negativo.")
@@ -65,7 +65,12 @@ def set_initial_balance(db: Session, amount) -> CashMovement:
         select(CashMovement).where(CashMovement.source == CashSource.INITIAL)
     )
     if existing:
-        raise ValueError("Saldo inicial já foi definido.")
+        if not replace:
+            raise ValueError("Saldo inicial já foi definido.")
+        existing.amount = amount
+        db.commit()
+        db.refresh(existing)
+        return existing
     movement = CashMovement(
         type=CashType.IN,
         source=CashSource.INITIAL,

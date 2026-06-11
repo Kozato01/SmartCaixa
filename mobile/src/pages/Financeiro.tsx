@@ -25,6 +25,7 @@ import {
   useIonViewWillEnter,
 } from '@ionic/react';
 import { useCallback, useEffect, useState } from 'react';
+import SettingsButton from '../components/SettingsButton';
 import {
   api,
   brl,
@@ -108,6 +109,7 @@ const Financeiro: React.FC = () => {
       <IonHeader>
         <IonToolbar>
           <IonTitle>Financeiro</IonTitle>
+          <SettingsButton />
         </IonToolbar>
         <IonToolbar>
           <IonSegment

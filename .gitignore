@@ -4,7 +4,8 @@ __pycache__/
 .venv/
 .pytest_cache/
 
-# Segredos
+# Segredos — o projeto usa um único .env, na raiz
+# (o app mobile lê o mesmo arquivo via envDir do Vite)
 .env
 
 # Dados e saídas geradas em runtime

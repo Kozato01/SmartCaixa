@@ -23,6 +23,7 @@ import Vendas from './pages/Vendas';
 import Estoque from './pages/Estoque';
 import Financeiro from './pages/Financeiro';
 import Chat from './pages/Chat';
+import Ajustes from './pages/Ajustes';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/react/css/core.css';
@@ -65,6 +66,9 @@ const App: React.FC = () => (
           </Route>
           <Route exact path="/chat">
             <Chat />
+          </Route>
+          <Route exact path="/ajustes">
+            <Ajustes />
           </Route>
           <Route exact path="/">
             <Redirect to="/dashboard" />
