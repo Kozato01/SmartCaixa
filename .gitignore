@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Segredos
+.env
+
+# Dados e saídas geradas em runtime
+data/*.db
+data/*.db-journal
+exports/*.csv
+
+# ADK
+.adk/
+
+# Mobile (Ionic React)
+mobile/node_modules/
+mobile/dist/
+mobile/.vite/
+
+# IDE / SO
+.vscode/
+.idea/
+Thumbs.db

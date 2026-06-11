@@ -1,0 +1,29 @@
+.chat-bubble {
+  max-width: 80%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  margin-bottom: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  width: fit-content;
+}
+
+.chat-bubble.user {
+  background: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
+  margin-left: auto;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-bubble.agent {
+  background: var(--ion-color-light);
+  color: var(--ion-color-light-contrast);
+  margin-right: auto;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-empty {
+  text-align: center;
+  color: var(--ion-color-medium);
+  margin-top: 24px;
+}
