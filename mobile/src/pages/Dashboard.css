@@ -1,34 +1,144 @@
+.greeting {
+  padding: 18px 18px 6px;
+}
+
+.greeting h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.greeting p {
+  margin: 4px 0 0;
+  color: var(--ion-color-medium);
+  font-size: 0.92rem;
+}
+
+/* Cartão principal: saldo do caixa */
+.hero-card {
+  margin: 12px;
+  padding: 20px;
+  border-radius: 22px;
+  background: linear-gradient(135deg, #059669 0%, #047857 60%, #065f46 100%);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(5, 150, 105, 0.35);
+}
+
+.hero-card .hero-label {
+  font-size: 0.85rem;
+  opacity: 0.85;
+}
+
+.hero-card .hero-value {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  margin: 4px 0 14px;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hero-meta span {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 0.78rem;
+}
+
+/* Linha de mini-estatísticas */
+.stats-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 12px 12px;
+}
+
+.stat-card {
+  background: var(--ion-card-background);
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 12px rgba(17, 24, 39, 0.06);
+}
+
+.stat-card .stat-label {
+  font-size: 0.78rem;
+  color: var(--ion-color-medium);
+}
+
+.stat-card .stat-value {
+  font-size: 1.25rem;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.stat-card .stat-extra {
+  font-size: 0.75rem;
+  color: var(--ion-color-medium);
+  margin-top: 2px;
+}
+
+.stat-value.positive {
+  color: var(--ion-color-success-shade);
+}
+
+.stat-value.negative {
+  color: var(--ion-color-danger);
+}
+
+/* Cartão do assistente */
 .assistant-card {
-  background: linear-gradient(135deg, var(--ion-color-primary) 0%, var(--ion-color-primary-shade) 100%);
-  color: var(--ion-color-primary-contrast);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 12px 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--ion-card-background);
+  box-shadow: 0 2px 12px rgba(17, 24, 39, 0.06);
   cursor: pointer;
 }
 
-.assistant-card-content {
+.assistant-icon-circle {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: rgba(5, 150, 105, 0.12);
+  color: var(--ion-color-primary);
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-
-.assistant-card-icon {
-  font-size: 44px;
+  justify-content: center;
+  font-size: 26px;
   flex-shrink: 0;
 }
 
 .assistant-card-text h2 {
-  margin: 0 0 4px;
-  font-size: 1.15rem;
-  font-weight: 700;
+  margin: 0 0 2px;
+  font-size: 1.02rem;
+  font-weight: 800;
 }
 
 .assistant-card-text p {
   margin: 0;
-  opacity: 0.9;
-  font-size: 0.9rem;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
 }
 
 .assistant-card-arrow {
   margin-left: auto;
-  font-size: 22px;
-  opacity: 0.8;
+  color: var(--ion-color-medium);
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+/* Lista de reposição */
+.section-title {
+  margin: 18px 18px 8px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--ion-text-color);
 }

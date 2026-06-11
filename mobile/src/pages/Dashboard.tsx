@@ -1,17 +1,11 @@
 import {
   IonBadge,
-  IonCard,
-  IonCardContent,
-  IonCardHeader,
-  IonCardSubtitle,
-  IonCardTitle,
   IonContent,
   IonHeader,
   IonIcon,
   IonItem,
   IonLabel,
   IonList,
-  IonListHeader,
   IonPage,
   IonRefresher,
   IonRefresherContent,
@@ -22,7 +16,7 @@ import {
   useIonRouter,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { chatbubblesOutline, chevronForwardOutline } from 'ionicons/icons';
+import { chatbubbleEllipsesOutline, chevronForwardOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import {
   api,
@@ -70,8 +64,8 @@ const Dashboard: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar color="primary">
-          <IonTitle>SmartCaixa AI</IonTitle>
+        <IonToolbar>
+          <IonTitle>SmartCaixa</IonTitle>
         </IonToolbar>
       </IonHeader>
       <IonContent>
@@ -79,58 +73,57 @@ const Dashboard: React.FC = () => {
           <IonRefresherContent />
         </IonRefresher>
 
-        <IonCard
-          className="assistant-card"
-          button
-          onClick={() => router.push('/chat')}
-        >
-          <IonCardContent className="assistant-card-content">
-            <IonIcon icon={chatbubblesOutline} className="assistant-card-icon" />
-            <div className="assistant-card-text">
-              <h2>Fale com o Assistente</h2>
-              <p>
-                Toque aqui e diga, por exemplo: “vendi 2 camisetas” ou “quanto
-                lucrei hoje?”. Ele responde e fala com você!
-              </p>
-            </div>
-            <IonIcon icon={chevronForwardOutline} className="assistant-card-arrow" />
-          </IonCardContent>
-        </IonCard>
+        <div className="greeting">
+          <h1>Olá! 👋</h1>
+          <p>Veja como está sua loja hoje.</p>
+        </div>
 
-        <IonCard color="primary">
-          <IonCardHeader>
-            <IonCardSubtitle>Saldo do caixa</IonCardSubtitle>
-            <IonCardTitle>{cash ? brl(cash.balance) : '—'}</IonCardTitle>
-          </IonCardHeader>
+        <div className="hero-card">
+          <div className="hero-label">Dinheiro no caixa</div>
+          <div className="hero-value">{cash ? brl(cash.balance) : '—'}</div>
           {cash && (
-            <IonCardContent>
-              Inicial {brl(cash.initial_balance)} · Entradas {brl(cash.total_in)} ·
-              Saídas {brl(cash.total_out)}
-            </IonCardContent>
+            <div className="hero-meta">
+              <span>↑ Entradas {brl(cash.total_in)}</span>
+              <span>↓ Saídas {brl(cash.total_out)}</span>
+            </div>
           )}
-        </IonCard>
+        </div>
 
-        <IonCard>
-          <IonCardHeader>
-            <IonCardSubtitle>Hoje</IonCardSubtitle>
-            <IonCardTitle>
-              {summary ? brl(summary.revenue) : '—'} vendidos
-            </IonCardTitle>
-          </IonCardHeader>
-          {summary && (
-            <IonCardContent>
-              Lucro líquido: <strong>{brl(summary.net_profit)}</strong>
-              {summary.revenue > 0 && <> · Margem {summary.margin_percent.toFixed(1)}%</>}
-              <br />
-              Custos {brl(summary.cogs)} · Despesas {brl(summary.expenses)}
-            </IonCardContent>
-          )}
-        </IonCard>
+        <div className="stats-row">
+          <div className="stat-card">
+            <div className="stat-label">Vendido hoje</div>
+            <div className="stat-value">{summary ? brl(summary.revenue) : '—'}</div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-label">Lucro hoje</div>
+            <div
+              className={`stat-value ${
+                summary && summary.net_profit < 0 ? 'negative' : 'positive'
+              }`}
+            >
+              {summary ? brl(summary.net_profit) : '—'}
+            </div>
+            {summary && summary.revenue > 0 && (
+              <div className="stat-extra">
+                margem {summary.margin_percent.toFixed(1)}%
+              </div>
+            )}
+          </div>
+        </div>
 
+        <div className="assistant-card" onClick={() => router.push('/chat')}>
+          <div className="assistant-icon-circle">
+            <IonIcon icon={chatbubbleEllipsesOutline} />
+          </div>
+          <div className="assistant-card-text">
+            <h2>Fale com o Assistente</h2>
+            <p>Diga “vendi 2 camisetas” ou mande uma foto dos produtos.</p>
+          </div>
+          <IonIcon icon={chevronForwardOutline} className="assistant-card-arrow" />
+        </div>
+
+        <div className="section-title">Reposição de estoque</div>
         <IonList inset>
-          <IonListHeader>
-            <IonLabel>Reposição de estoque</IonLabel>
-          </IonListHeader>
           {lowStock.length === 0 && (
             <IonItem lines="none">
               <IonLabel color="medium">Nenhum produto com estoque baixo 🎉</IonLabel>

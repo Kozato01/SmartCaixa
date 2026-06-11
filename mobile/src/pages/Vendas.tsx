@@ -131,7 +131,7 @@ const Vendas: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar color="primary">
+        <IonToolbar>
           <IonTitle>Vendas</IonTitle>
         </IonToolbar>
       </IonHeader>

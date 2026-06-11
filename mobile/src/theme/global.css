@@ -1,0 +1,86 @@
+/* Estilo global: superfícies suaves, cantos arredondados, sem ruído visual */
+
+ion-header ion-toolbar {
+  --border-width: 0;
+  --min-height: 56px;
+}
+
+ion-header ion-toolbar:first-of-type {
+  padding-top: 4px;
+}
+
+ion-title {
+  font-weight: 800;
+  letter-spacing: -0.2px;
+}
+
+ion-header::after {
+  display: none; /* remove a linha/sombra padrão do header */
+}
+
+ion-tab-bar {
+  border-top: none;
+  box-shadow: 0 -2px 14px rgba(17, 24, 39, 0.07);
+  height: 62px;
+  padding-bottom: 4px;
+}
+
+ion-tab-button {
+  --color: #9ca3af;
+  --color-selected: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+ion-card {
+  border-radius: 18px;
+  box-shadow: 0 2px 12px rgba(17, 24, 39, 0.06);
+  margin: 12px;
+}
+
+ion-list[inset='true'],
+ion-list.list-inset {
+  border-radius: 18px;
+  box-shadow: 0 2px 12px rgba(17, 24, 39, 0.06);
+  margin: 12px;
+}
+
+ion-button {
+  text-transform: none;
+  font-weight: 700;
+  --border-radius: 12px;
+  letter-spacing: 0;
+}
+
+ion-fab-button {
+  --box-shadow: 0 6px 16px rgba(5, 150, 105, 0.4);
+}
+
+ion-searchbar {
+  --border-radius: 14px;
+  --box-shadow: none;
+  --background: #eef0f3;
+}
+
+ion-segment {
+  --background: #eef0f3;
+  border-radius: 12px;
+  margin: 0 12px;
+  width: calc(100% - 24px);
+}
+
+ion-segment-button {
+  --border-radius: 10px;
+  --indicator-box-shadow: 0 1px 6px rgba(17, 24, 39, 0.12);
+  text-transform: none;
+  font-weight: 600;
+  min-height: 38px;
+}
+
+ion-modal {
+  --border-radius: 20px;
+}
+
+ion-badge {
+  border-radius: 8px;
+  padding: 5px 9px;
+}

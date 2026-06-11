@@ -197,7 +197,7 @@ const Estoque: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar color="primary">
+        <IonToolbar>
           <IonTitle>Estoque</IonTitle>
         </IonToolbar>
         <IonToolbar>

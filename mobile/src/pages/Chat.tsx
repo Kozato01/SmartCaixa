@@ -15,6 +15,8 @@ import {
   IonToolbar,
 } from '@ionic/react';
 import {
+  cameraOutline,
+  closeCircle,
   micOutline,
   send,
   volumeHighOutline,
@@ -27,6 +29,7 @@ import './Chat.css';
 interface Message {
   role: 'user' | 'agent';
   text: string;
+  imageUrl?: string;
 }
 
 const SUGGESTIONS = [
@@ -53,11 +56,14 @@ const stripMarkdown = (text: string): string =>
 const Chat: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [voiceOn, setVoiceOn] = useState(true);
   const [listening, setListening] = useState(false);
   const sessionId = useRef<string | undefined>(undefined);
   const contentRef = useRef<HTMLIonContentElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const voiceOnRef = useRef(voiceOn);
   voiceOnRef.current = voiceOn;
 
@@ -81,15 +87,34 @@ const Chat: React.FC = () => {
     window.speechSynthesis.speak(utterance);
   };
 
+  const attachPhoto = (file: File | null) => {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    setPhoto(file);
+    setPhotoUrl(file ? URL.createObjectURL(file) : null);
+  };
+
   const sendMessage = async (text: string) => {
     const message = text.trim();
-    if (!message || loading) return;
+    const attached = photo;
+    if ((!message && !attached) || loading) return;
+
+    const effectiveText =
+      message ||
+      'Veja a foto e me diga quais produtos do meu catálogo você reconhece.';
+
     setInput('');
-    setMessages((prev) => [...prev, { role: 'user', text: message }]);
+    setMessages((prev) => [
+      ...prev,
+      { role: 'user', text: message, imageUrl: photoUrl ?? undefined },
+    ]);
+    setPhoto(null);
+    setPhotoUrl(null);
     setLoading(true);
     setTimeout(() => contentRef.current?.scrollToBottom(300), 100);
     try {
-      const reply = await api.chat(message, sessionId.current);
+      const reply = attached
+        ? await api.chatPhoto(attached, effectiveText, sessionId.current)
+        : await api.chat(effectiveText, sessionId.current);
       sessionId.current = reply.session_id;
       const answer = reply.response || 'Não consegui responder agora.';
       setMessages((prev) => [...prev, { role: 'agent', text: answer }]);
@@ -122,7 +147,7 @@ const Chat: React.FC = () => {
   return (
     <IonPage>
       <IonHeader>
-        <IonToolbar color="primary">
+        <IonToolbar>
           <IonTitle>Assistente</IonTitle>
           {ttsAvailable && (
             <IonButtons slot="end">
@@ -141,12 +166,16 @@ const Chat: React.FC = () => {
           <div className="chat-empty">
             <p>
               Converse com o assistente do seu negócio: registre vendas, consulte
-              estoque, caixa e lucro do seu jeito, falando ou digitando.
+              estoque, caixa e lucro do seu jeito — falando, digitando ou por foto.
+            </p>
+            <p>
+              📷 Mande uma <strong>foto dos produtos</strong> e diga: “chegaram
+              esses para a loja” ou “esses saíram”.
             </p>
             {SpeechRecognitionImpl && (
               <p>
-                🎤 Toque no microfone e <strong>fale</strong> — ele entende e
-                responde em voz alta!
+                🎤 Ou toque no microfone e <strong>fale</strong> — ele responde em
+                voz alta!
               </p>
             )}
             {SUGGESTIONS.map((s) => (
@@ -158,6 +187,7 @@ const Chat: React.FC = () => {
         )}
         {messages.map((m, i) => (
           <div key={i} className={`chat-bubble ${m.role}`}>
+            {m.imageUrl && <img src={m.imageUrl} alt="foto enviada" />}
             {m.text}
           </div>
         ))}
@@ -168,8 +198,35 @@ const Chat: React.FC = () => {
         )}
       </IonContent>
       <IonFooter>
+        {photoUrl && (
+          <div className="photo-preview">
+            <img src={photoUrl} alt="foto anexada" />
+            <span>Foto anexada — diga o que aconteceu com esses produtos</span>
+            <IonButton fill="clear" color="medium" onClick={() => attachPhoto(null)}>
+              <IonIcon slot="icon-only" icon={closeCircle} />
+            </IonButton>
+          </div>
+        )}
         <IonToolbar>
           <IonItem lines="none">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => {
+                attachPhoto(e.target.files?.[0] ?? null);
+                e.target.value = '';
+              }}
+            />
+            <IonButton
+              slot="start"
+              fill="clear"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={loading}
+            >
+              <IonIcon icon={cameraOutline} />
+            </IonButton>
             {SpeechRecognitionImpl && (
               <IonButton
                 slot="start"
@@ -182,7 +239,13 @@ const Chat: React.FC = () => {
               </IonButton>
             )}
             <IonInput
-              placeholder={listening ? 'Ouvindo você…' : 'Ex.: vendi 2 camisetas'}
+              placeholder={
+                listening
+                  ? 'Ouvindo você…'
+                  : photo
+                    ? 'Ex.: chegaram esses produtos'
+                    : 'Ex.: vendi 2 camisetas'
+              }
               value={input}
               onIonInput={(e) => setInput(e.detail.value ?? '')}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage(input)}
@@ -190,7 +253,7 @@ const Chat: React.FC = () => {
             <IonButton
               slot="end"
               onClick={() => sendMessage(input)}
-              disabled={loading || !input.trim()}
+              disabled={loading || (!input.trim() && !photo)}
             >
               <IonIcon icon={send} />
             </IonButton>

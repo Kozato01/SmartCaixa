@@ -68,16 +68,7 @@ export interface ChatReply {
   session_id: string;
 }
 
-async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  let resp: Response;
-  try {
-    resp = await fetch(`${API_URL}${path}`, {
-      headers: { 'Content-Type': 'application/json' },
-      ...options,
-    });
-  } catch {
-    throw new Error('Não foi possível conectar ao servidor. O backend está rodando?');
-  }
+async function handleResponse<T>(resp: Response): Promise<T> {
   if (!resp.ok) {
     let detail = `Erro ${resp.status}`;
     try {
@@ -90,6 +81,19 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
   }
   if (resp.status === 204) return undefined as T;
   return resp.json() as Promise<T>;
+}
+
+async function request<T>(path: string, options?: RequestInit): Promise<T> {
+  let resp: Response;
+  try {
+    resp = await fetch(`${API_URL}${path}`, {
+      headers: { 'Content-Type': 'application/json' },
+      ...options,
+    });
+  } catch {
+    throw new Error('Não foi possível conectar ao servidor. O backend está rodando?');
+  }
+  return handleResponse<T>(resp);
 }
 
 const post = (body: unknown): RequestInit => ({
@@ -166,4 +170,21 @@ export const api = {
   // Chat
   chat: (message: string, session_id?: string) =>
     request<ChatReply>('/chat', post({ message, session_id })),
+  chatPhoto: async (
+    file: File,
+    message: string,
+    session_id?: string,
+  ): Promise<ChatReply> => {
+    const form = new FormData();
+    form.append('file', file);
+    form.append('message', message);
+    if (session_id) form.append('session_id', session_id);
+    let resp: Response;
+    try {
+      resp = await fetch(`${API_URL}/chat/photo`, { method: 'POST', body: form });
+    } catch {
+      throw new Error('Não foi possível conectar ao servidor. O backend está rodando?');
+    }
+    return handleResponse<ChatReply>(resp);
+  },
 };
