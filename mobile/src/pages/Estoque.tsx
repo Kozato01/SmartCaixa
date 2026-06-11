@@ -1,5 +1,4 @@
 import {
-  IonBadge,
   IonButton,
   IonButtons,
   IonContent,
@@ -9,16 +8,16 @@ import {
   IonIcon,
   IonInput,
   IonItem,
-  IonItemOption,
-  IonItemOptions,
-  IonItemSliding,
   IonLabel,
   IonList,
   IonModal,
+  IonNote,
   IonPage,
   IonRefresher,
   IonRefresherContent,
   IonSearchbar,
+  IonSegment,
+  IonSegmentButton,
   IonTitle,
   IonToast,
   IonToolbar,
@@ -26,9 +25,17 @@ import {
   useIonAlert,
   useIonViewWillEnter,
 } from '@ionic/react';
-import { add } from 'ionicons/icons';
+import {
+  add,
+  addCircleOutline,
+  alertCircleOutline,
+  createOutline,
+  cubeOutline,
+  trashOutline,
+} from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import { api, brl, Product, ProductInput } from '../services/api';
+import './Estoque.css';
 
 const emptyForm: ProductInput = {
   name: '',
@@ -40,9 +47,12 @@ const emptyForm: ProductInput = {
   min_stock: 0,
 };
 
+type Filter = 'all' | 'low';
+
 const Estoque: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [search, setSearch] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [toast, setToast] = useState<{ message: string; color: string }>({
@@ -68,11 +78,16 @@ const Estoque: React.FC = () => {
     event.detail.complete();
   };
 
-  const filtered = products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(search.toLowerCase()) ||
-      p.sku.toLowerCase().includes(search.toLowerCase()),
-  );
+  const isLow = (p: Product) => p.current_stock <= p.min_stock;
+  const lowCount = products.filter(isLow).length;
+
+  const filtered = products
+    .filter(
+      (p) =>
+        p.name.toLowerCase().includes(search.toLowerCase()) ||
+        p.sku.toLowerCase().includes(search.toLowerCase()),
+    )
+    .filter((p) => (filter === 'low' ? isLow(p) : true));
 
   const saveProduct = async () => {
     try {
@@ -80,7 +95,10 @@ const Estoque: React.FC = () => {
         ...form,
         category: form.category || undefined,
       });
-      setToast({ message: `Produto ${product.name} cadastrado.`, color: 'success' });
+      setToast({
+        message: `${product.name} cadastrado com sucesso! ✅`,
+        color: 'success',
+      });
       setForm(emptyForm);
       setModalOpen(false);
       load();
@@ -91,16 +109,21 @@ const Estoque: React.FC = () => {
 
   const promptEntry = (product: Product) => {
     presentAlert({
-      header: `Entrada — ${product.name}`,
-      inputs: [{ name: 'qty', type: 'number', placeholder: 'Quantidade a adicionar' }],
+      header: 'Chegou mercadoria?',
+      subHeader: product.name,
+      message: 'Informe quantas unidades chegaram para somar ao estoque.',
+      inputs: [{ name: 'qty', type: 'number', placeholder: 'Ex.: 20' }],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Voltar', role: 'cancel' },
         {
-          text: 'Confirmar',
+          text: 'Adicionar',
           handler: async (data) => {
             try {
               await api.stockEntry(product.id, parseInt(data.qty, 10));
-              setToast({ message: 'Entrada registrada.', color: 'success' });
+              setToast({
+                message: `Estoque de ${product.name} atualizado! ✅`,
+                color: 'success',
+              });
               load();
             } catch (e) {
               setToast({ message: (e as Error).message, color: 'danger' });
@@ -113,17 +136,18 @@ const Estoque: React.FC = () => {
 
   const promptAdjust = (product: Product) => {
     presentAlert({
-      header: `Ajustar — ${product.name}`,
-      message: `Estoque atual: ${product.current_stock}`,
-      inputs: [{ name: 'qty', type: 'number', placeholder: 'Nova quantidade total' }],
+      header: 'Corrigir estoque',
+      subHeader: product.name,
+      message: `Hoje o sistema mostra ${product.current_stock} unidades. Conte na prateleira e digite o número certo.`,
+      inputs: [{ name: 'qty', type: 'number', placeholder: 'Quantidade real' }],
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Voltar', role: 'cancel' },
         {
-          text: 'Confirmar',
+          text: 'Corrigir',
           handler: async (data) => {
             try {
               await api.stockAdjust(product.id, parseInt(data.qty, 10));
-              setToast({ message: 'Estoque ajustado.', color: 'success' });
+              setToast({ message: 'Estoque corrigido! ✅', color: 'success' });
               load();
             } catch (e) {
               setToast({ message: (e as Error).message, color: 'danger' });
@@ -139,7 +163,7 @@ const Estoque: React.FC = () => {
       header: `Excluir ${product.name}?`,
       message: 'Esta ação não pode ser desfeita.',
       buttons: [
-        { text: 'Cancelar', role: 'cancel' },
+        { text: 'Voltar', role: 'cancel' },
         {
           text: 'Excluir',
           role: 'destructive',
@@ -178,56 +202,115 @@ const Estoque: React.FC = () => {
         </IonToolbar>
         <IonToolbar>
           <IonSearchbar
-            placeholder="Buscar por nome ou SKU"
+            placeholder="Buscar produto"
             value={search}
             onIonInput={(e) => setSearch(e.detail.value ?? '')}
           />
         </IonToolbar>
+        {products.length > 0 && (
+          <IonToolbar>
+            <IonSegment
+              value={filter}
+              onIonChange={(e) => setFilter((e.detail.value as Filter) ?? 'all')}
+            >
+              <IonSegmentButton value="all">
+                <IonLabel>Todos ({products.length})</IonLabel>
+              </IonSegmentButton>
+              <IonSegmentButton value="low">
+                <IonLabel>
+                  Precisa repor {lowCount > 0 ? `(${lowCount})` : '(0)'}
+                </IonLabel>
+              </IonSegmentButton>
+            </IonSegment>
+          </IonToolbar>
+        )}
       </IonHeader>
       <IonContent>
         <IonRefresher slot="fixed" onIonRefresh={refresh}>
           <IonRefresherContent />
         </IonRefresher>
 
-        <IonList inset>
-          {filtered.length === 0 && (
-            <IonItem lines="none">
-              <IonLabel color="medium">Nenhum produto encontrado.</IonLabel>
-            </IonItem>
-          )}
-          {filtered.map((p) => (
-            <IonItemSliding key={p.id}>
-              <IonItem>
-                <IonLabel>
-                  <h2>{p.name}</h2>
-                  <p>
-                    SKU {p.sku} · venda {brl(p.sale_price)} · custo {brl(p.cost_price)}
-                  </p>
-                </IonLabel>
-                <IonBadge
-                  slot="end"
-                  color={p.current_stock <= p.min_stock ? 'danger' : 'success'}
-                >
-                  {p.current_stock} un.
-                </IonBadge>
-              </IonItem>
-              <IonItemOptions side="end">
-                <IonItemOption color="success" onClick={() => promptEntry(p)}>
-                  Entrada
-                </IonItemOption>
-                <IonItemOption color="warning" onClick={() => promptAdjust(p)}>
-                  Ajustar
-                </IonItemOption>
-                <IonItemOption color="danger" onClick={() => confirmDelete(p)}>
-                  Excluir
-                </IonItemOption>
-              </IonItemOptions>
-            </IonItemSliding>
-          ))}
-        </IonList>
-        <p className="ion-text-center ion-padding-bottom">
-          <small>Arraste um produto para a esquerda para entrada, ajuste ou exclusão.</small>
-        </p>
+        {products.length === 0 && (
+          <div className="empty-state">
+            <IonIcon icon={cubeOutline} />
+            <h2>Sua loja ainda não tem produtos</h2>
+            <p>Cadastre o primeiro produto para começar a vender.</p>
+            <IonButton size="large" onClick={() => setModalOpen(true)}>
+              <IonIcon slot="start" icon={add} />
+              Cadastrar meu primeiro produto
+            </IonButton>
+          </div>
+        )}
+
+        {products.length > 0 && filtered.length === 0 && filter === 'low' && (
+          <div className="empty-state">
+            <h2>Nada para repor 🎉</h2>
+            <p>Todos os produtos estão acima do estoque mínimo.</p>
+          </div>
+        )}
+
+        {products.length > 0 && filtered.length === 0 && filter === 'all' && (
+          <div className="empty-state">
+            <p>Nenhum produto encontrado na busca.</p>
+          </div>
+        )}
+
+        {filtered.map((p) => (
+          <div className="product-card" key={p.id}>
+            <div className="product-row">
+              <div className={`product-avatar ${isLow(p) ? 'low' : 'ok'}`}>
+                {p.name.charAt(0).toUpperCase()}
+              </div>
+              <div className="product-info">
+                <h2>{p.name}</h2>
+                <p>
+                  SKU {p.sku}
+                  {p.category ? ` · ${p.category}` : ''}
+                </p>
+                <p>
+                  Compra {brl(p.cost_price)} · Venda {brl(p.sale_price)}
+                </p>
+              </div>
+              <div className={`stock-pill ${isLow(p) ? 'low' : 'ok'}`}>
+                <strong>{p.current_stock}</strong>
+                <span>unid.</span>
+              </div>
+            </div>
+
+            {isLow(p) && (
+              <div className="low-warning">
+                <IonIcon icon={alertCircleOutline} />
+                Estoque baixo! O mínimo é {p.min_stock} — hora de repor.
+              </div>
+            )}
+
+            <div className="product-actions">
+              <IonButton color="success" onClick={() => promptEntry(p)}>
+                <IonIcon slot="start" icon={addCircleOutline} />
+                Chegou mais
+              </IonButton>
+              <IonButton color="medium" fill="outline" onClick={() => promptAdjust(p)}>
+                <IonIcon slot="start" icon={createOutline} />
+                Corrigir
+              </IonButton>
+              <IonButton
+                className="delete-btn"
+                color="danger"
+                fill="clear"
+                onClick={() => confirmDelete(p)}
+              >
+                <IonIcon slot="icon-only" icon={trashOutline} />
+              </IonButton>
+            </div>
+          </div>
+        ))}
+
+        {products.length > 0 && (
+          <div className="tip-card">
+            💡 Dica: você também pode falar com o Assistente — “chegaram 20
+            camisetas” ou “quantas bermudas ainda tenho?”
+          </div>
+        )}
 
         <IonFab vertical="bottom" horizontal="end" slot="fixed">
           <IonFabButton onClick={() => setModalOpen(true)}>
@@ -248,64 +331,79 @@ const Estoque: React.FC = () => {
             <IonList inset>
               <IonItem>
                 <IonInput
-                  label="Nome*"
-                  placeholder="Camiseta Básica"
+                  label="Qual o nome do produto?"
+                  labelPlacement="stacked"
+                  placeholder="Ex.: Camiseta Básica"
                   value={form.name}
                   onIonInput={(e) => setField('name', e.detail.value)}
                 />
               </IonItem>
               <IonItem>
                 <IonInput
-                  label="SKU*"
-                  placeholder="CAM001"
+                  label="Código (SKU)"
+                  labelPlacement="stacked"
+                  placeholder="Ex.: CAM001"
                   value={form.sku}
                   onIonInput={(e) => setField('sku', e.detail.value)}
                 />
+                <IonNote slot="helper">
+                  Um código curto para identificar o produto. Pode inventar!
+                </IonNote>
               </IonItem>
               <IonItem>
                 <IonInput
-                  label="Categoria"
-                  placeholder="Roupas"
-                  value={form.category}
-                  onIonInput={(e) => setField('category', e.detail.value)}
-                />
-              </IonItem>
-              <IonItem>
-                <IonInput
-                  label="Preço de compra (R$)*"
+                  label="Quanto você paga por ele? (R$)"
+                  labelPlacement="stacked"
                   type="number"
-                  value={form.cost_price}
+                  placeholder="Ex.: 25,00"
+                  value={form.cost_price || undefined}
                   onIonInput={(e) => setField('cost_price', e.detail.value)}
                 />
               </IonItem>
               <IonItem>
                 <IonInput
-                  label="Preço de venda (R$)*"
+                  label="Por quanto você vende? (R$)"
+                  labelPlacement="stacked"
                   type="number"
-                  value={form.sale_price}
+                  placeholder="Ex.: 49,90"
+                  value={form.sale_price || undefined}
                   onIonInput={(e) => setField('sale_price', e.detail.value)}
                 />
               </IonItem>
               <IonItem>
                 <IonInput
-                  label="Estoque inicial"
+                  label="Quantas unidades você tem agora?"
+                  labelPlacement="stacked"
                   type="number"
-                  value={form.current_stock}
+                  placeholder="Ex.: 50"
+                  value={form.current_stock || undefined}
                   onIonInput={(e) => setField('current_stock', e.detail.value)}
                 />
               </IonItem>
               <IonItem>
                 <IonInput
-                  label="Estoque mínimo"
+                  label="Avisar quando restar quantas? (estoque mínimo)"
+                  labelPlacement="stacked"
                   type="number"
-                  value={form.min_stock}
+                  placeholder="Ex.: 10"
+                  value={form.min_stock || undefined}
                   onIonInput={(e) => setField('min_stock', e.detail.value)}
+                />
+              </IonItem>
+              <IonItem>
+                <IonInput
+                  label="Categoria (opcional)"
+                  labelPlacement="stacked"
+                  placeholder="Ex.: Roupas"
+                  value={form.category}
+                  onIonInput={(e) => setField('category', e.detail.value)}
                 />
               </IonItem>
             </IonList>
             <div className="ion-padding">
               <IonButton
                 expand="block"
+                size="large"
                 onClick={saveProduct}
                 disabled={!form.name || !form.sku}
               >

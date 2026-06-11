@@ -1,5 +1,6 @@
 import {
   IonButton,
+  IonButtons,
   IonChip,
   IonContent,
   IonFooter,
@@ -13,8 +14,13 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react';
-import { send } from 'ionicons/icons';
-import { useRef, useState } from 'react';
+import {
+  micOutline,
+  send,
+  volumeHighOutline,
+  volumeMuteOutline,
+} from 'ionicons/icons';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../services/api';
 import './Chat.css';
 
@@ -30,12 +36,50 @@ const SUGGESTIONS = [
   'Qual produto vende mais?',
 ];
 
+// Reconhecimento de voz (Chrome/Edge); indisponível em alguns navegadores
+const SpeechRecognitionImpl =
+  (window as unknown as Record<string, any>).SpeechRecognition ??
+  (window as unknown as Record<string, any>).webkitSpeechRecognition;
+
+const ttsAvailable = 'speechSynthesis' in window;
+
+const stripMarkdown = (text: string): string =>
+  text
+    .replace(/[*_#`]/g, '')
+    .replace(/^\s*-\s+/gm, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 const Chat: React.FC = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [voiceOn, setVoiceOn] = useState(true);
+  const [listening, setListening] = useState(false);
   const sessionId = useRef<string | undefined>(undefined);
   const contentRef = useRef<HTMLIonContentElement>(null);
+  const voiceOnRef = useRef(voiceOn);
+  voiceOnRef.current = voiceOn;
+
+  useEffect(() => {
+    if (!voiceOn && ttsAvailable) window.speechSynthesis.cancel();
+  }, [voiceOn]);
+
+  useEffect(
+    () => () => {
+      if (ttsAvailable) window.speechSynthesis.cancel();
+    },
+    [],
+  );
+
+  const speak = (text: string) => {
+    if (!voiceOnRef.current || !ttsAvailable) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(stripMarkdown(text));
+    utterance.lang = 'pt-BR';
+    utterance.rate = 1.05;
+    window.speechSynthesis.speak(utterance);
+  };
 
   const sendMessage = async (text: string) => {
     const message = text.trim();
@@ -47,19 +91,32 @@ const Chat: React.FC = () => {
     try {
       const reply = await api.chat(message, sessionId.current);
       sessionId.current = reply.session_id;
-      setMessages((prev) => [
-        ...prev,
-        { role: 'agent', text: reply.response || 'Não consegui responder agora.' },
-      ]);
+      const answer = reply.response || 'Não consegui responder agora.';
+      setMessages((prev) => [...prev, { role: 'agent', text: answer }]);
+      speak(answer);
     } catch (e) {
-      setMessages((prev) => [
-        ...prev,
-        { role: 'agent', text: `⚠️ ${(e as Error).message}` },
-      ]);
+      const errorText = `⚠️ ${(e as Error).message}`;
+      setMessages((prev) => [...prev, { role: 'agent', text: errorText }]);
     } finally {
       setLoading(false);
       setTimeout(() => contentRef.current?.scrollToBottom(300), 100);
     }
+  };
+
+  const startListening = () => {
+    if (!SpeechRecognitionImpl || listening) return;
+    const recognition = new SpeechRecognitionImpl();
+    recognition.lang = 'pt-BR';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognition.onresult = (event: any) => {
+      const transcript = event.results[0][0].transcript as string;
+      sendMessage(transcript);
+    };
+    recognition.onend = () => setListening(false);
+    recognition.onerror = () => setListening(false);
+    setListening(true);
+    recognition.start();
   };
 
   return (
@@ -67,15 +124,31 @@ const Chat: React.FC = () => {
       <IonHeader>
         <IonToolbar color="primary">
           <IonTitle>Assistente</IonTitle>
+          {ttsAvailable && (
+            <IonButtons slot="end">
+              <IonButton onClick={() => setVoiceOn((v) => !v)}>
+                <IonIcon
+                  slot="icon-only"
+                  icon={voiceOn ? volumeHighOutline : volumeMuteOutline}
+                />
+              </IonButton>
+            </IonButtons>
+          )}
         </IonToolbar>
       </IonHeader>
       <IonContent ref={contentRef} className="ion-padding">
         {messages.length === 0 && (
           <div className="chat-empty">
             <p>
-              Converse com o assistente do seu negócio. Você pode registrar vendas,
-              consultar estoque, caixa e lucro em linguagem natural.
+              Converse com o assistente do seu negócio: registre vendas, consulte
+              estoque, caixa e lucro do seu jeito, falando ou digitando.
             </p>
+            {SpeechRecognitionImpl && (
+              <p>
+                🎤 Toque no microfone e <strong>fale</strong> — ele entende e
+                responde em voz alta!
+              </p>
+            )}
             {SUGGESTIONS.map((s) => (
               <IonChip key={s} onClick={() => sendMessage(s)}>
                 <IonLabel>{s}</IonLabel>
@@ -97,8 +170,19 @@ const Chat: React.FC = () => {
       <IonFooter>
         <IonToolbar>
           <IonItem lines="none">
+            {SpeechRecognitionImpl && (
+              <IonButton
+                slot="start"
+                fill={listening ? 'solid' : 'clear'}
+                color={listening ? 'danger' : 'primary'}
+                onClick={startListening}
+                disabled={loading}
+              >
+                <IonIcon icon={micOutline} />
+              </IonButton>
+            )}
             <IonInput
-              placeholder="Ex.: vendi 2 camisetas"
+              placeholder={listening ? 'Ouvindo você…' : 'Ex.: vendi 2 camisetas'}
               value={input}
               onIonInput={(e) => setInput(e.detail.value ?? '')}
               onKeyDown={(e) => e.key === 'Enter' && sendMessage(input)}

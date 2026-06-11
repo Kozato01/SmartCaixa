@@ -76,6 +76,10 @@ const App: React.FC = () => (
             <IonIcon icon={homeOutline} />
             <IonLabel>Início</IonLabel>
           </IonTabButton>
+          <IonTabButton tab="chat" href="/chat">
+            <IonIcon icon={chatbubblesOutline} />
+            <IonLabel>Assistente</IonLabel>
+          </IonTabButton>
           <IonTabButton tab="vendas" href="/vendas">
             <IonIcon icon={cartOutline} />
             <IonLabel>Vendas</IonLabel>
@@ -87,10 +91,6 @@ const App: React.FC = () => (
           <IonTabButton tab="financeiro" href="/financeiro">
             <IonIcon icon={cashOutline} />
             <IonLabel>Financeiro</IonLabel>
-          </IonTabButton>
-          <IonTabButton tab="chat" href="/chat">
-            <IonIcon icon={chatbubblesOutline} />
-            <IonLabel>Assistente</IonLabel>
           </IonTabButton>
         </IonTabBar>
       </IonTabs>

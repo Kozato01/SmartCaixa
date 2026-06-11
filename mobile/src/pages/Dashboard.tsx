@@ -7,6 +7,7 @@ import {
   IonCardTitle,
   IonContent,
   IonHeader,
+  IonIcon,
   IonItem,
   IonLabel,
   IonList,
@@ -18,8 +19,10 @@ import {
   IonToast,
   IonToolbar,
   RefresherEventDetail,
+  useIonRouter,
   useIonViewWillEnter,
 } from '@ionic/react';
+import { chatbubblesOutline, chevronForwardOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import {
   api,
@@ -29,12 +32,14 @@ import {
   Product,
   todayISO,
 } from '../services/api';
+import './Dashboard.css';
 
 const Dashboard: React.FC = () => {
   const [cash, setCash] = useState<CashBalance | null>(null);
   const [summary, setSummary] = useState<FinanceSummary | null>(null);
   const [lowStock, setLowStock] = useState<Product[]>([]);
   const [error, setError] = useState('');
+  const router = useIonRouter();
 
   const load = useCallback(async () => {
     try {
@@ -73,6 +78,24 @@ const Dashboard: React.FC = () => {
         <IonRefresher slot="fixed" onIonRefresh={refresh}>
           <IonRefresherContent />
         </IonRefresher>
+
+        <IonCard
+          className="assistant-card"
+          button
+          onClick={() => router.push('/chat')}
+        >
+          <IonCardContent className="assistant-card-content">
+            <IonIcon icon={chatbubblesOutline} className="assistant-card-icon" />
+            <div className="assistant-card-text">
+              <h2>Fale com o Assistente</h2>
+              <p>
+                Toque aqui e diga, por exemplo: “vendi 2 camisetas” ou “quanto
+                lucrei hoje?”. Ele responde e fala com você!
+              </p>
+            </div>
+            <IonIcon icon={chevronForwardOutline} className="assistant-card-arrow" />
+          </IonCardContent>
+        </IonCard>
 
         <IonCard color="primary">
           <IonCardHeader>
