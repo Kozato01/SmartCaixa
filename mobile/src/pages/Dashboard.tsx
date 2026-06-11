@@ -27,6 +27,7 @@ import {
   Product,
   todayISO,
 } from '../services/api';
+import { bustCache } from '../services/cache';
 import './Dashboard.css';
 
 const Dashboard: React.FC = () => {
@@ -58,6 +59,7 @@ const Dashboard: React.FC = () => {
   });
 
   const refresh = async (event: CustomEvent<RefresherEventDetail>) => {
+    bustCache();
     await load();
     event.detail.complete();
   };

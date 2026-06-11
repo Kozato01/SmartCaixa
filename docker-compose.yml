@@ -1,0 +1,23 @@
+services:
+  backend:
+    build: .
+    container_name: smartcaixa-backend
+    ports:
+      - "8000:8000"
+    # Lê GOOGLE_API_KEY (e DATABASE_URL, se definido) do .env ao lado deste arquivo.
+    # No servidor, crie o .env só com as variáveis do backend — nunca commitar.
+    env_file:
+      - .env
+    volumes:
+      # O SQLite (data/smartcaixa.db) sobrevive a rebuild/restart do container
+      - smartcaixa-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  smartcaixa-data:

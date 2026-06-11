@@ -1,0 +1,24 @@
+# Frontend e dependências dele (enorme — manter fora do contexto de build)
+mobile/
+
+# Ambientes e caches do Python
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.adk/
+
+# Dados locais e segredos (o banco vive num volume; a chave vai via env)
+data/
+.env
+
+# Desenvolvimento
+tests/
+.git/
+.gitignore
+README.md
+image.png
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -39,6 +39,7 @@ import {
 import { useCallback, useState } from 'react';
 import SettingsButton from '../components/SettingsButton';
 import { api, brl, Product, ProductInput } from '../services/api';
+import { bustCache } from '../services/cache';
 import './Estoque.css';
 
 const emptyForm: ProductInput = {
@@ -83,6 +84,7 @@ const Estoque: React.FC = () => {
   });
 
   const refresh = async (event: CustomEvent<RefresherEventDetail>) => {
+    bustCache();
     await load();
     event.detail.complete();
   };

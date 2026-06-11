@@ -34,6 +34,7 @@ import {
   FinanceSummary,
   todayISO,
 } from '../services/api';
+import { bustCache } from '../services/cache';
 
 type Period = 'today' | 'week' | 'month';
 
@@ -79,6 +80,7 @@ const Financeiro: React.FC = () => {
   }, [load]);
 
   const refresh = async (event: CustomEvent<RefresherEventDetail>) => {
+    bustCache();
     await load();
     event.detail.complete();
   };

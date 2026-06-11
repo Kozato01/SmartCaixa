@@ -1,0 +1,14 @@
+# Blueprint do Render — no painel: New + > Blueprint > conectar este repositório.
+# O Render lê este arquivo, builda o Dockerfile e sobe o backend com HTTPS.
+services:
+  - type: web
+    name: smartcaixa-backend
+    runtime: docker
+    plan: free
+    region: virginia # mais próximo do Brasil entre as regiões do Render
+    healthCheckPath: /
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false # preencher no painel do Render (nunca commitar a chave)
+      - key: API_KEY
+        generateValue: true # o Render gera um segredo forte; copie-o para o VITE_API_KEY do app

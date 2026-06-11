@@ -30,6 +30,7 @@ import { add, trashOutline } from 'ionicons/icons';
 import { useCallback, useState } from 'react';
 import SettingsButton from '../components/SettingsButton';
 import { api, brl, Product, Sale, todayISO } from '../services/api';
+import { bustCache } from '../services/cache';
 
 interface CartItem {
   product: Product;
@@ -68,6 +69,7 @@ const Vendas: React.FC = () => {
   });
 
   const refresh = async (event: CustomEvent<RefresherEventDetail>) => {
+    bustCache();
     await load();
     event.detail.complete();
   };
